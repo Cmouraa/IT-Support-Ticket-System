@@ -1,0 +1,746 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>IT Support Ticket System</title>  <style>  
+* {  
+    box-sizing: border-box;  
+}  
+  
+body {  
+    font-family: Arial, sans-serif;  
+    background: #f1f5f9;  
+    margin: 0;  
+    padding: 20px;  
+    color: #243247;  
+}  
+  
+.container {  
+    max-width: 1000px;  
+    margin: auto;  
+}  
+  
+header {  
+    background: #172554;  
+    color: white;  
+    padding: 25px;  
+    border-radius: 12px;  
+    margin-bottom: 22px;  
+}  
+  
+header h1 {  
+    margin: 0 0 8px;  
+}  
+  
+header p {  
+    margin: 0;  
+    color: #cbd5e1;  
+}  
+  
+h2 {  
+    margin-top: 0;  
+    font-size: 20px;  
+}  
+  
+.panel {  
+    background: white;  
+    padding: 20px;  
+    border-radius: 12px;  
+    margin-bottom: 22px;  
+    box-shadow: 0 2px 8px #0000000c;  
+}  
+  
+.dashboard {  
+    display: grid;  
+    grid-template-columns: repeat(4, 1fr);  
+    gap: 12px;  
+    margin-bottom: 22px;  
+}  
+  
+.stat-card {  
+    background: white;  
+    padding: 18px;  
+    border-radius: 10px;  
+    border-top: 5px solid #2563eb;  
+    box-shadow: 0 2px 8px #0000000c;  
+}  
+  
+.stat-card h3 {  
+    font-size: 13px;  
+    color: #64748b;  
+    margin: 0 0 10px;  
+}  
+  
+.stat-card p {  
+    font-size: 28px;  
+    font-weight: bold;  
+    margin: 0;  
+}  
+  
+.stat-open { border-color: #dc3545; }  
+.stat-progress { border-color: #d97706; }  
+.stat-resolved { border-color: #16a34a; }  
+  
+input, textarea, select, button {  
+    width: 100%;  
+    padding: 12px;  
+    margin: 7px 0;  
+    border-radius: 7px;  
+    font-size: 14px;  
+}  
+  
+input, textarea, select {  
+    border: 1px solid #cbd5e1;  
+    background: white;  
+}  
+  
+textarea {  
+    min-height: 90px;  
+    resize: vertical;  
+}  
+  
+button {  
+    border: none;  
+    background: #2563eb;  
+    color: white;  
+    font-weight: bold;  
+    cursor: pointer;  
+}  
+  
+button:hover {  
+    opacity: 0.88;  
+}  
+  
+.form-grid {  
+    display: grid;  
+    grid-template-columns: 1fr 1fr;  
+    gap: 10px;  
+}  
+  
+.search-grid {  
+    display: grid;  
+    grid-template-columns: 2fr 1fr 1fr;  
+    gap: 10px;  
+}  
+  
+.ticket {  
+    background: white;  
+    padding: 18px;  
+    border-radius: 10px;  
+    margin-bottom: 14px;  
+    border-left: 5px solid #2563eb;  
+    box-shadow: 0 2px 8px #0000000c;  
+}  
+  
+.ticket-header {  
+    display: flex;  
+    justify-content: space-between;  
+    align-items: center;  
+    gap: 10px;  
+    flex-wrap: wrap;  
+}  
+  
+.ticket-header h3 {  
+    margin: 0;  
+    color: #1e3a8a;  
+}  
+  
+.ticket p {  
+    overflow-wrap: anywhere;  
+}  
+  
+.ticket-meta {  
+    color: #64748b;  
+    font-size: 12px;  
+    line-height: 1.7;  
+}  
+  
+.status {  
+    display: inline-block;  
+    padding: 6px 10px;  
+    border-radius: 20px;  
+    font-size: 12px;  
+    font-weight: bold;  
+    background: #e2e8f0;  
+}  
+  
+.status-open {  
+    color: #b91c1c;  
+    background: #fee2e2;  
+}  
+  
+.status-progress {  
+    color: #92400e;  
+    background: #fef3c7;  
+}  
+  
+.status-resolved {  
+    color: #166534;  
+    background: #dcfce7;  
+}  
+  
+.priority {  
+    font-weight: bold;  
+}  
+  
+.priority-high { color: #dc2626; }  
+.priority-medium { color: #d97706; }  
+.priority-low { color: #16a34a; }  
+  
+.ticket-actions {  
+    display: grid;  
+    grid-template-columns: 1fr auto;  
+    gap: 10px;  
+    align-items: center;  
+    margin-top: 12px;  
+}  
+  
+.ticket-actions select {  
+    margin: 0;  
+}  
+  
+.delete-btn {  
+    background: #dc3545;  
+    width: auto;  
+    padding: 12px 18px;  
+}  
+  
+.empty {  
+    text-align: center;  
+    padding: 25px;  
+    color: #64748b;  
+}  
+  
+.message {  
+    padding: 12px;  
+    border-radius: 7px;  
+    background: #dcfce7;  
+    color: #166534;  
+    display: none;  
+    margin-bottom: 15px;  
+}  
+  
+footer {  
+    text-align: center;  
+    color: #64748b;  
+    font-size: 12px;  
+    padding: 15px;  
+}  
+  
+@media (max-width: 650px) {  
+    .dashboard {  
+        grid-template-columns: repeat(2, 1fr);  
+    }  
+  
+    .form-grid, .search-grid {  
+        grid-template-columns: 1fr;  
+    }  
+  
+    body {  
+        padding: 12px;  
+    }  
+  
+    .ticket-actions {  
+        grid-template-columns: 1fr;  
+    }  
+  
+    .delete-btn {  
+        width: 100%;  
+    }  
+}  
+</style>  </head>  <body>  <div class="container">  <header>  
+    <h1>IT Support Ticket System</h1>  
+    <p>Help Desk Management Dashboard</p>  
+</header>  <div id="message" class="message" role="status"></div>  <!-- DASHBOARD -->  <div class="dashboard">  <div class="stat-card">  
+    <h3>Total Tickets</h3>  
+    <p id="totalCount">0</p>  
+</div>  
+
+<div class="stat-card stat-open">  
+    <h3>Open</h3>  
+    <p id="openCount">0</p>  
+</div>  
+
+<div class="stat-card stat-progress">  
+    <h3>In Progress</h3>  
+    <p id="progressCount">0</p>  
+</div>  
+
+<div class="stat-card stat-resolved">  
+    <h3>Resolved</h3>  
+    <p id="resolvedCount">0</p>  
+</div>
+
+</div>  <!-- CREATE TICKET -->  <section class="panel">  <h2>Create New Ticket</h2>  
+
+<form id="ticketForm">  
+
+    <label for="customerName">Customer Name</label>  
+    <input  
+        type="text"  
+        id="customerName"  
+        placeholder="Enter customer name"  
+        maxlength="80"  
+        required  
+    >  
+
+    <label for="problemDescription">Problem Description</label>  
+    <textarea  
+        id="problemDescription"  
+        placeholder="Describe the technical problem"  
+        maxlength="1000"  
+        required  
+    ></textarea>  
+
+    <div class="form-grid">  
+
+        <div>  
+            <label for="ticketPriority">Priority</label>  
+            <select id="ticketPriority" required>  
+                <option value="">Select Priority</option>  
+                <option value="Low">Low</option>  
+                <option value="Medium">Medium</option>  
+                <option value="High">High</option>  
+            </select>  
+        </div>  
+
+        <div>  
+            <label for="ticketCategory">Category</label>  
+            <select id="ticketCategory" required>  
+                <option value="">Select Category</option>  
+                <option value="Hardware">Hardware</option>  
+                <option value="Software">Software</option>  
+                <option value="Network">Network</option>  
+                <option value="Other">Other</option>  
+            </select>  
+        </div>  
+
+    </div>  
+
+    <button type="submit">Create Ticket</button>  
+
+</form>
+
+</section>  <!-- SEARCH AND FILTERS -->  <section class="panel">  <h2>Search and Filter Tickets</h2>  
+
+<div class="search-grid">  
+
+    <input  
+        type="search"  
+        id="searchInput"  
+        placeholder="Search by ID, customer or problem"  
+    >  
+
+    <select id="filterStatus">  
+        <option value="All">All Statuses</option>  
+        <option value="Open">Open</option>  
+        <option value="In Progress">In Progress</option>  
+        <option value="Resolved">Resolved</option>  
+    </select>  
+
+    <select id="filterPriority">  
+        <option value="All">All Priorities</option>  
+        <option value="High">High</option>  
+        <option value="Medium">Medium</option>  
+        <option value="Low">Low</option>  
+    </select>  
+
+</div>  
+
+<select id="filterCategory">  
+    <option value="All">All Categories</option>  
+    <option value="Hardware">Hardware</option>  
+    <option value="Software">Software</option>  
+    <option value="Network">Network</option>  
+    <option value="Other">Other</option>  
+</select>
+
+</section>  <!-- TICKET LIST -->  <section>  
+    <h2>Registered Tickets</h2>  
+    <div id="ticketList"></div>  
+</section>  <footer>  
+    IT Support Ticket System | Portfolio Project  
+</footer>  </div>  <script>  
+  
+// LOAD SAVED TICKETS  
+  
+let tickets = [];  
+  
+try {  
+    const savedTickets = JSON.parse(  
+        localStorage.getItem("tickets")  
+    );  
+  
+    tickets = Array.isArray(savedTickets)  
+        ? savedTickets  
+        : [];  
+  
+} catch (error) {  
+    tickets = [];  
+}  
+  
+// ELEMENTS  
+  
+const ticketForm = document.getElementById("ticketForm");  
+const ticketList = document.getElementById("ticketList");  
+const searchInput = document.getElementById("searchInput");  
+const filterStatus = document.getElementById("filterStatus");  
+const filterPriority = document.getElementById("filterPriority");  
+const filterCategory = document.getElementById("filterCategory");  
+  
+// SAVE TICKETS  
+  
+function saveTickets() {  
+  
+    try {  
+        localStorage.setItem(  
+            "tickets",  
+            JSON.stringify(tickets)  
+        );  
+  
+    } catch (error) {  
+        alert("Unable to save tickets in this browser.");  
+    }  
+}  
+  
+// SHOW MESSAGE  
+  
+let messageTimer;  
+  
+function showMessage(text) {  
+  
+    const message = document.getElementById("message");  
+  
+    message.textContent = text;  
+    message.style.display = "block";  
+  
+    clearTimeout(messageTimer);  
+  
+    messageTimer = setTimeout(function() {  
+        message.style.display = "none";  
+    }, 3000);  
+}  
+  
+// FORMAT DATE  
+  
+function formatDate(date) {  
+  
+    if (!date) return "Not available";  
+  
+    const parsedDate = new Date(date);  
+  
+    if (isNaN(parsedDate.getTime())) {  
+        return "Not available";  
+    }  
+  
+    return parsedDate.toLocaleString();  
+}  
+  
+// STATUS CLASS  
+  
+function getStatusClass(status) {  
+  
+    if (status === "Open") return "status-open";  
+  
+    if (status === "In Progress") return "status-progress";  
+  
+    if (status === "Resolved") return "status-resolved";  
+  
+    return "";  
+}  
+  
+// UPDATE DASHBOARD  
+  
+function updateDashboard() {  
+  
+    const openTotal = tickets.filter(  
+        ticket => ticket.status === "Open"  
+    ).length;  
+  
+    const progressTotal = tickets.filter(  
+        ticket => ticket.status === "In Progress"  
+    ).length;  
+  
+    const resolvedTotal = tickets.filter(  
+        ticket => ticket.status === "Resolved"  
+    ).length;  
+  
+    document.getElementById("totalCount").textContent =  
+        tickets.length;  
+  
+    document.getElementById("openCount").textContent =  
+        openTotal;  
+  
+    document.getElementById("progressCount").textContent =  
+        progressTotal;  
+  
+    document.getElementById("resolvedCount").textContent =  
+        resolvedTotal;  
+}  
+  
+// RENDER TICKETS  
+  
+function renderTickets() {  
+  
+    ticketList.innerHTML = "";  
+  
+    updateDashboard();  
+  
+    const search = searchInput.value.toLowerCase().trim();  
+  
+    const selectedStatus = filterStatus.value;  
+    const selectedPriority = filterPriority.value;  
+    const selectedCategory = filterCategory.value;  
+  
+    const filteredTickets = tickets.filter(function(ticket) {  
+  
+        const matchesSearch =  
+            String(ticket.id).toLowerCase().includes(search) ||  
+            String(ticket.customer).toLowerCase().includes(search) ||  
+            String(ticket.description).toLowerCase().includes(search);  
+  
+        const matchesStatus =  
+            selectedStatus === "All" ||  
+            ticket.status === selectedStatus;  
+  
+        const matchesPriority =  
+            selectedPriority === "All" ||  
+            ticket.priority === selectedPriority;  
+  
+        const matchesCategory =  
+            selectedCategory === "All" ||  
+            ticket.category === selectedCategory;  
+  
+        return matchesSearch &&  
+            matchesStatus &&  
+            matchesPriority &&  
+            matchesCategory;  
+  
+    });  
+  
+    if (filteredTickets.length === 0) {  
+  
+        const emptyMessage = document.createElement("div");  
+  
+        emptyMessage.className = "panel empty";  
+  
+        emptyMessage.textContent = tickets.length === 0  
+            ? "No tickets registered yet."  
+            : "No tickets match your search.";  
+  
+        ticketList.appendChild(emptyMessage);  
+  
+        return;  
+    }  
+  
+    filteredTickets.forEach(function(ticket) {  
+  
+        const ticketDiv = document.createElement("div");  
+        ticketDiv.className = "ticket";  
+  
+        // TICKET TITLE  
+  
+        const title = document.createElement("h3");  
+        title.textContent = ticket.id;  
+  
+        // CUSTOMER  
+  
+        const customer = document.createElement("p");  
+        customer.textContent = "Customer: " + ticket.customer;  
+  
+        // DESCRIPTION  
+  
+        const description = document.createElement("p");  
+        description.textContent =  
+            "Problem: " + ticket.description;  
+  
+        // PRIORITY  
+  
+        const priority = document.createElement("p");  
+        priority.textContent = "Priority: " + ticket.priority;  
+  
+        priority.className =  
+            "priority priority-" +  
+            String(ticket.priority).toLowerCase();  
+  
+        // CATEGORY  
+  
+        const category = document.createElement("p");  
+        category.textContent = "Category: " + ticket.category;  
+  
+        // STATUS  
+  
+        const status = document.createElement("span");  
+  
+        status.className =  
+            "status " + getStatusClass(ticket.status);  
+  
+        status.textContent = ticket.status;  
+  
+        // DATES  
+  
+        const dates = document.createElement("div");  
+  
+        dates.className = "ticket-meta";  
+  
+        dates.textContent =  
+            "Created: " + formatDate(ticket.createdAt) +  
+            " | Updated: " + formatDate(ticket.updatedAt);  
+  
+        // STATUS SELECT  
+  
+        const statusSelect = document.createElement("select");  
+  
+        ["Open", "In Progress", "Resolved"].forEach(  
+            function(statusName) {  
+  
+                const option = document.createElement("option");  
+  
+                option.value = statusName;  
+                option.textContent = "Change Status: " + statusName;  
+  
+                option.selected = ticket.status === statusName;  
+  
+                statusSelect.appendChild(option);  
+  
+            }  
+        );  
+  
+        statusSelect.addEventListener("change", function() {  
+  
+            ticket.status = statusSelect.value;  
+            ticket.updatedAt = new Date().toISOString();  
+  
+            saveTickets();  
+            renderTickets();  
+  
+            showMessage("Ticket status updated!");  
+  
+        });  
+  
+        // DELETE BUTTON  
+  
+        const deleteButton = document.createElement("button");  
+  
+        deleteButton.textContent = "Delete Ticket";  
+        deleteButton.className = "delete-btn";  
+  
+        deleteButton.addEventListener("click", function() {  
+  
+            const confirmed = confirm(  
+                "Are you sure you want to delete this ticket?"  
+            );  
+  
+            if (!confirmed) return;  
+  
+            tickets = tickets.filter(function(item) {  
+                return item.id !== ticket.id;  
+            });  
+  
+            saveTickets();  
+            renderTickets();  
+  
+            showMessage("Ticket deleted successfully!");  
+  
+        });  
+  
+        // ADD ELEMENTS  
+  
+        const ticketHeader = document.createElement("div");  
+        ticketHeader.className = "ticket-header";  
+  
+        ticketHeader.appendChild(title);  
+        ticketHeader.appendChild(status);  
+  
+        const actions = document.createElement("div");  
+        actions.className = "ticket-actions";  
+  
+        actions.appendChild(statusSelect);  
+        actions.appendChild(deleteButton);  
+  
+        ticketDiv.appendChild(ticketHeader);  
+        ticketDiv.appendChild(customer);  
+        ticketDiv.appendChild(description);  
+        ticketDiv.appendChild(priority);  
+        ticketDiv.appendChild(category);  
+        ticketDiv.appendChild(dates);  
+        ticketDiv.appendChild(actions);  
+  
+        ticketList.appendChild(ticketDiv);  
+  
+    });  
+  
+}  
+  
+// CREATE NEW TICKET  
+  
+ticketForm.addEventListener("submit", function(event) {  
+  
+    event.preventDefault();  
+  
+    const customer = document.getElementById("customerName")  
+        .value.trim();  
+  
+    const description = document.getElementById("problemDescription")  
+        .value.trim();  
+  
+    const priority = document.getElementById("ticketPriority").value;  
+  
+    const category = document.getElementById("ticketCategory").value;  
+  
+    if (!customer || !description || !priority || !category) {  
+        showMessage("Please complete all fields.");  
+        return;  
+    }  
+  
+    const now = new Date().toISOString();  
+  
+    const newTicket = {  
+  
+        id: "TICKET-" + Date.now() +  
+            "-" + Math.floor(Math.random() * 1000),  
+  
+        customer: customer,  
+  
+        description: description,  
+  
+        priority: priority,  
+  
+        category: category,  
+  
+        status: "Open",  
+  
+        createdAt: now,  
+  
+        updatedAt: now  
+  
+    };  
+  
+    tickets.push(newTicket);  
+  
+    saveTickets();  
+  
+    ticketForm.reset();  
+  
+    renderTickets();  
+  
+    showMessage("Ticket created successfully!");  
+  
+});  
+  
+// SEARCH AND FILTER EVENTS  
+  
+searchInput.addEventListener("input", renderTickets);  
+  
+filterStatus.addEventListener("change", renderTickets);  
+  
+filterPriority.addEventListener("change", renderTickets);  
+  
+filterCategory.addEventListener("change", renderTickets);  
+  
+// INITIALIZE SYSTEM  
+  
+renderTickets();  
+  
+</script>  </body>  
+</html>  
